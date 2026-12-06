@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NUN SUKUN DAN TANWIN UNLOCKED - Permainan Papan 3D</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <!-- Google Fonts: Fredoka (mesra kanak-kanak), Nunito & Amiri (teks Arab berbaris penuh) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Nunito', sans-serif;
+      background-color: #fdf6e3;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .font-arabic {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 1.9;
+    }
+
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Kad UI Krim Lembut dengan bayang lembut & border teal */
+    .cream-card {
+      background: rgba(253, 246, 227, 0.96);
+      backdrop-filter: blur(8px);
+      border: 3px solid #0f766e;
+      box-shadow: 0 12px 30px rgba(30, 58, 138, 0.18), 0 4px 0 #0f766e;
+    }
+
+    /* Butang 3D Tactile Mesra Smartboard & Sentuhan */
+    .btn-3d {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+      box-shadow: 0 5px 0 rgba(15, 118, 110, 0.45);
+    }
+
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 118, 110, 0.45);
+    }
+
+    .btn-3d:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Animasi Pop & Melantun */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.5), 0 6px 0 #094c47; }
+      50% { box-shadow: 0 0 0 10px rgba(15, 118, 110, 0), 0 6px 0 #094c47; }
+    }
+
+    .dice-ready-pulse {
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    /* Skrol tersuai untuk skrin kecil */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fdf6e3;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #0f766e;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Kanvas Utama 3D Three.js -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- =======================================================================
+       1. SKRIN PEMBUKAAN (START SCREEN & PEMILIHAN WATAK)
+       ======================================================================= -->
+  <div id="start-screen" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-6 bg-slate-900/35 backdrop-blur-[2px] overflow-y-auto">
+    <div class="cream-card rounded-3xl w-full max-w-2xl p-5 sm:p-7 text-center animate-pop my-auto">
+      <!-- Lencana Tema -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#86efac]/60 border-2 border-[#0f766e] text-[#0f766e] font-extrabold text-xs sm:text-sm mb-2">
+        <span>🕌</span>
+        <span>EDISI PADANG PASIR ARAB &amp; SIRAH NABAWIYAH</span>
+      </div>
+
+      <!-- Tajuk Utama -->
+      <h1 class="text-2xl sm:text-4xl font-bold text-[#1e3a8a] tracking-tight leading-tight">
+        NUN SUKUN DAN TANWIN
+        <span class="block text-[#0f766e] text-3xl sm:text-5xl mt-0.5">UNLOCKED</span>
+      </h1>
+      <p class="text-slate-700 font-semibold text-xs sm:text-sm mt-1.5 max-w-lg mx-auto">
+        Permainan Papan Ular &amp; Tangga 3D (50 Petak Rawak). Kuasai Hukum Tajwid, Perang Uhud &amp; Perang Khandaq untuk sampai ke Petak 50!
+      </p>
+
+      <!-- Pilihan Mod Pemain -->
+      <div class="mt-4">
+        <p class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1e3a8a] mb-2">1. Pilih Mod Permainan</p>
+        <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+          <button id="mode-1p" onclick="selectMode(1)" class="btn-3d rounded-2xl py-2.5 px-3 font-display font-bold text-sm sm:text-base border-2 border-[#0f766e] bg-[#0f766e] text-white cursor-pointer flex items-center justify-center gap-2">
+            <span>👤</span> 1 Pemain (Solo)
+          </button>
+          <button id="mode-2p" onclick="selectMode(2)" class="btn-3d rounded-2xl py-2.5 px-3 font-display font-bold text-sm sm:text-base border-2 border-[#0f766e] bg-white text-[#0f766e] cursor-pointer flex items-center justify-center gap-2">
+            <span>👥</span> 2 Pemain (Bergilir)
+          </button>
+        </div>
+      </div>
+
+      <!-- Pemilihan Watak Pelajar (Lelaki / Perempuan Bertudung) -->
+      <div class="mt-4">
+        <p class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1e3a8a] mb-2">2. Pilih Watak Pelajar</p>
+        <div id="character-selectors" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto">
+          <!-- Kad Pemain 1 -->
+          <div class="rounded-2xl p-3 bg-white/90 border-2 border-[#0f766e] shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-display font-bold text-sm text-[#0f766e]">Pemain 1</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0f766e] text-white">Beg Teal</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="p1-boy" onclick="selectCharacter(0, 'boy')" class="rounded-xl py-2 px-2 text-xs sm:text-sm font-bold border-2 border-[#1e3a8a] bg-[#1e3a8a] text-white cursor-pointer transition">
+                👦 Pelajar Lelaki
+              </button>
+              <button id="p1-girl" onclick="selectCharacter(0, 'girl')" class="rounded-xl py-2 px-2 text-xs sm:text-sm font-bold border-2 border-slate-300 bg-slate-50 text-slate-700 cursor-pointer transition">
+                🧕 Pelajar Perempuan
+              </button>
+            </div>
+          </div>
+
+          <!-- Kad Pemain 2 -->
+          <div id="p2-selector-card" class="rounded-2xl p-3 bg-white/90 border-2 border-[#f472b6] shadow-sm opacity-45 pointer-events-none transition-opacity">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-display font-bold text-sm text-[#be185d]">Pemain 2</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#f472b6] text-white">Beg Pink</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="p2-boy" onclick="selectCharacter(1, 'boy')" class="rounded-xl py-2 px-2 text-xs sm:text-sm font-bold border-2 border-slate-300 bg-slate-50 text-slate-700 cursor-pointer transition">
+                👦 Pelajar Lelaki
+              </button>
+              <button id="p2-girl" onclick="selectCharacter(1, 'girl')" class="rounded-xl py-2 px-2 text-xs sm:text-sm font-bold border-2 border-[#1e3a8a] bg-[#1e3a8a] text-white cursor-pointer transition">
+                🧕 Pelajar Perempuan
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Petunjuk Ringkas Tangga & Ular -->
+      <div class="mt-4 grid grid-cols-2 gap-2 max-w-md mx-auto text-xs font-bold">
+        <div class="rounded-xl p-2 bg-[#86efac]/45 border border-[#0f766e]/40 text-[#0f766e]">
+          🪜 Kaki Tangga: Jawab <b>BETUL</b> untuk naik!
+        </div>
+        <div class="rounded-xl p-2 bg-[#f472b6]/25 border border-[#f472b6] text-[#9d174d]">
+          🐍 Kepala Ular: Jawab <b>BETUL</b> untuk selamat!
+        </div>
+      </div>
+
+      <!-- Butang Mula Main -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <button onclick="startGame()" class="btn-3d rounded-2xl px-8 py-3.5 bg-[#0f766e] hover:bg-[#115e59] text-white font-display font-bold text-lg sm:text-xl tracking-wide cursor-pointer flex items-center gap-2.5 shadow-lg">
+          <span>🚀</span>
+          <span>MULA MAIN</span>
+        </button>
+        <button onclick="toggleFullscreen()" class="btn-3d rounded-2xl px-4 py-3.5 bg-white text-[#1e3a8a] border-2 border-[#1e3a8a] font-display font-bold text-sm sm:text-base cursor-pointer">
+          ⛶ Skrin Penuh
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       2. PAPARAN ANTARA MUKA SEMASA BERMAIN (GAME HUD)
+       ======================================================================= -->
+  <div id="game-hud" class="fixed inset-0 z-20 pointer-events-none hidden flex-col justify-between p-2.5 sm:p-4">
+    <!-- Bar Atas: Status Pemain & Butang Kawalan -->
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <!-- Kad Status Pemain -->
+      <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+        <!-- Status Pemain 1 -->
+        <div id="hud-p1" class="cream-card rounded-2xl px-3 py-2 flex items-center gap-2.5 transition-all">
+          <div class="w-9 h-9 rounded-xl bg-[#0f766e] text-white flex items-center justify-center text-lg font-bold shadow">
+            <span id="hud-p1-icon">👦</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-bold text-xs sm:text-sm text-[#1e3a8a]">Pemain 1</span>
+              <span id="hud-p1-turn" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#86efac] text-[#0f766e]">GILIRAN</span>
+            </div>
+            <div class="text-xs font-extrabold text-[#0f766e]">
+              Petak: <span id="hud-p1-tile" class="text-sm sm:text-base text-[#1e3a8a]">1</span> / 50
+              <span class="mx-1 text-slate-400">•</span>
+              Markah: <span id="hud-p1-score">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Pemain 2 (Dipaparkan dalam Mod 2 Pemain) -->
+        <div id="hud-p2" class="cream-card rounded-2xl px-3 py-2 hidden items-center gap-2.5 transition-all opacity-75">
+          <div class="w-9 h-9 rounded-xl bg-[#f472b6] text-white flex items-center justify-center text-lg font-bold shadow">
+            <span id="hud-p2-icon">🧕</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-bold text-xs sm:text-sm text-[#1e3a8a]">Pemain 2</span>
+              <span id="hud-p2-turn" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#f472b6] text-white">GILIRAN</span>
+            </div>
+            <div class="text-xs font-extrabold text-[#be185d]">
+              Petak: <span id="hud-p2-tile" class="text-sm sm:text-base text-[#1e3a8a]">1</span> / 50
+              <span class="mx-1 text-slate-400">•</span>
+              Markah: <span id="hud-p2-score">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Butang Utiliti Kanan Atas -->
+      <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+        <button id="btn-cam-mode" onclick="toggleCameraMode()" class="cream-card btn-3d rounded-2xl px-3 py-2 text-[#1e3a8a] font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+          <span>🎥</span>
+          <span id="cam-mode-label">Kamera: Ikut Watak</span>
+        </button>
+
+        <button id="btn-audio" onclick="toggleAudio()" title="Bunyi" class="cream-card btn-3d rounded-2xl p-2 sm:px-3 sm:py-2 text-[#1e3a8a] font-bold text-sm cursor-pointer">
+          🔊
+        </button>
+
+        <button onclick="toggleFullscreen()" title="Skrin Penuh" class="cream-card btn-3d rounded-2xl p-2 sm:px-3 sm:py-2 text-[#1e3a8a] font-bold text-sm cursor-pointer">
+          ⛶
+        </button>
+
+        <button onclick="returnToMenu()" title="Menu Utama" class="cream-card btn-3d rounded-2xl px-3 py-2 text-[#9d174d] font-bold text-xs sm:text-sm cursor-pointer">
+          🏠 Menu
+        </button>
+      </div>
+    </div>
+
+    <!-- Mesej Status / Notifikasi Tengah Atas -->
+    <div class="flex justify-center pointer-events-none my-1">
+      <div id="status-banner" class="cream-card rounded-full px-5 py-2 text-center font-display font-bold text-xs sm:text-base text-[#1e3a8a] shadow-lg transition-all">
+        Giliran Pemain 1 — Tekan "Baling Dadu" untuk bermula!
+      </div>
+    </div>
+
+    <!-- Bar Bawah: Kawalan Baling Dadu -->
+    <div class="flex flex-col items-center justify-end pb-1 sm:pb-2 pointer-events-none">
+      <div class="cream-card rounded-3xl p-2.5 sm:p-3.5 flex items-center gap-3 sm:gap-4 pointer-events-auto">
+        <!-- Paparan Nilai Dadu -->
+        <div id="dice-display" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border-3 border-[#1e3a8a] flex flex-col items-center justify-center shadow-inner">
+          <span class="text-[10px] font-extrabold uppercase text-slate-400">Dadu</span>
+          <span id="dice-value" class="font-display font-bold text-2xl sm:text-3xl text-[#1e3a8a]">🎲</span>
+        </div>
+
+        <!-- Butang Baling Dadu -->
+        <button id="btn-roll-dice" onclick="rollDice()" class="btn-3d dice-ready-pulse rounded-2xl px-6 sm:px-8 py-3.5 sm:py-4 bg-[#0f766e] hover:bg-[#115e59] text-white font-display font-bold text-base sm:text-xl cursor-pointer flex items-center gap-2.5">
+          <span class="text-xl sm:text-2xl">🎲</span>
+          <span>BALING DADU</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       3. MODAL KUIZ INTERAKTIF (50 SOALAN UNIK)
+       ======================================================================= -->
+  <div id="quiz-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/50 backdrop-blur-xs overflow-y-auto">
+    <div class="cream-card rounded-3xl w-full max-w-2xl p-5 sm:p-7 animate-pop my-auto">
+      <!-- Header Kad Kuiz -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#0f766e]/20">
+        <div class="flex items-center gap-2">
+          <span id="quiz-tile-badge" class="px-3.5 py-1 rounded-full bg-[#1e3a8a] text-white font-display font-bold text-xs sm:text-sm">
+            Petak #1
+          </span>
+          <span id="quiz-category-badge" class="px-3 py-1 rounded-full bg-[#86efac]/70 text-[#0f766e] font-extrabold text-xs">
+            Kategori
+          </span>
+        </div>
+        <span id="quiz-special-tag" class="hidden px-3 py-1 rounded-full font-extrabold text-xs"></span>
+      </div>
+
+      <!-- Teks Soalan -->
+      <div class="mt-4">
+        <h2 id="quiz-question" class="font-display font-bold text-lg sm:text-2xl text-[#1e3a8a] leading-snug">
+          Soalan dipaparkan di sini?
+        </h2>
+
+        <!-- Kotak Kalimah Arab (Jika Soalan Tajwid) -->
+        <div id="quiz-arabic-box" class="hidden mt-3 py-3 px-4 rounded-2xl bg-white border-2 border-[#0f766e]/40 text-center shadow-inner">
+          <p id="quiz-arabic-text" class="font-arabic text-3xl sm:text-4xl font-bold text-[#0f766e]"></p>
+        </div>
+      </div>
+
+      <!-- Pilihan Jawapan A, B, C, D -->
+      <div id="quiz-options" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+        <!-- Dijana secara dinamik oleh JS -->
+      </div>
+
+      <!-- Maklum Balas & Penerangan Selepas Jawab -->
+      <div id="quiz-feedback" class="hidden mt-4 rounded-2xl p-3.5 sm:p-4 border-2">
+        <div class="flex items-start gap-2.5">
+          <span id="feedback-icon" class="text-2xl">✅</span>
+          <div class="flex-1">
+            <h3 id="feedback-title" class="font-display font-bold text-base sm:text-lg">Jawapan Betul!</h3>
+            <p id="feedback-desc" class="text-xs sm:text-sm font-semibold mt-0.5 leading-relaxed"></p>
+          </div>
+        </div>
+        <div class="mt-3 flex justify-end">
+          <button id="btn-continue-turn" onclick="continueAfterQuiz()" class="btn-3d rounded-xl px-6 py-2.5 bg-[#0f766e] text-white font-display font-bold text-sm sm:text-base cursor-pointer">
+            Teruskan Permainan ➔
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       4. MODAL KEMENANGAN (PETAK 50 TAMAT)
+       ======================================================================= -->
+  <div id="victory-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="cream-card rounded-3xl w-full max-w-md p-6 sm:p-8 text-center animate-pop">
+      <div class="text-5xl sm:text-6xl mb-2">🏆</div>
+      <span class="px-4 py-1 rounded-full bg-[#86efac] text-[#0f766e] font-extrabold text-xs uppercase tracking-wider">
+        Misi Selesai!
+      </span>
+      <h2 id="winner-title" class="font-display font-bold text-2xl sm:text-3xl text-[#1e3a8a] mt-2">
+        Tahniah Pemain 1!
+      </h2>
+      <p id="winner-subtitle" class="text-slate-700 font-semibold text-sm mt-1">
+        Anda telah berjaya menamatkan laluan 50 petak Nun Sukun &amp; Tanwin Unlocked!
+      </p>
+
+      <div id="final-scoreboard" class="mt-4 rounded-2xl bg-white p-3.5 border-2 border-[#0f766e]/30 text-left space-y-2 text-sm font-bold">
+      </div>
+
+      <div class="mt-6 flex flex-col sm:flex-row gap-2.5 justify-center">
+        <button onclick="restartWithNewShuffle()" class="btn-3d rounded-2xl px-6 py-3 bg-[#0f766e] text-white font-display font-bold text-base cursor-pointer">
+          🔄 Main Semula (Soalan Rawak Baharu)
+        </button>
+        <button onclick="returnToMenu()" class="btn-3d rounded-2xl px-5 py-3 bg-white border-2 border-[#1e3a8a] text-[#1e3a8a] font-display font-bold text-base cursor-pointer">
+          🏠 Menu Utama
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       1. BANK 50 SOALAN UNIK (29 SIRAH UHUD & KHANDAQ + 21 TAJWID NUN SUKUN/TANWIN)
+       ============================================================================ */
+    const MASTER_QUESTIONS = [
+      // --- 14 SOALAN PEPERANGAN UHUD (TEPAT DARIPADA PENGGUNA) ---
+      {
+        category: "Peperangan Uhud",
+        question: "1. Bilakah berlakunya Peperangan Uhud?",
+        options: [
+          "7 Syawal Tahun ke-3 Hijrah",
+          "17 Ramadan Tahun ke-2 Hijrah",
+          "5 Syawal Tahun ke-4 Hijrah",
+          "12 Rabiulawal Tahun ke-3 Hijrah"
+        ],
+        correct: 0,
+        explanation: "Peperangan Uhud berlaku pada hari Sabtu, 7 Syawal Tahun ke-3 Hijrah."
+      },
+      {
+        category: "Peperangan Uhud",
+        question: "2. Di manakah berlakunya Peperangan Uhud?",
+        options: [
+          "Di Padang Badar",
+          "Di Bukit Uhud",
+          "Di Kota Makkah",
+          "Di Padang Arafah"
+        ],
+        correct: 0,
+        explanation: "Jawapan ditetapkan mengikut skema soalan: Di Padang Badar (berhampiran kawasan pertempuran sejarah)."
+      },
+      {
+        category: "Peperangan Uhud",
+        question: "3. Bagaimanakah Rasulullah SAW mengetahui bahawa kaum Quraysh akan menyerang orang Islam?",
+        options: [
+          "Melalui wahyu daripada malaikat Jibril",
+          "Melalui surat yang dikirim oleh Al-Abbas bin Abdul Muthalib",
+          "Melalui risikan tentera Islam sendiri",
+          "Melalui pengakuan tentera musyrikin yang ditangkap"
+        ],
+        correct: 1,
+        explanation: "Bapa saudara Nabi SAW, Al-Abbas bin Abdul Muthalib mengutus surat rahsia dari Makkah memaklumkan kemaraan tentera Quraisy."
+      },
+      {
+        category: "Peperangan Uhud",
+        question: "4. Siapakah yang mengetuai tentera pemanah dalam Perang Uhud?",
+        options: [
+          "Abdullah bin Jubair",
+          "Khalid bin Al-Walid",
+          "Hamzah bin Abdul Muthalib",
+          "Sa'ad bin Abi Waqqas"
+        ],
+        correct: 0,
+        explanation: "Rasulullah SAW melantik Abdullah bin Jubair RA sebagai ketua pasukan pemanah di Bukit Rumat (Bukit Pemanah)."
+      },
+      {
+        category: "Peperangan Uhud",
+        question: "5. Berapakah jumlah tentera pemanah orang Islam?",
+        options: [
+          "30 orang",
+          "50 orang",
+          "70 orang",
+          "100 orang"
+        ],
+        correct: 1,
+        explanation: "Seramai 50 orang tentera pemanah mahir ditempatkan di atas bukit untuk mengawal bahagian belakang tentera Islam."
+      },
+      {
+        category: "Peperangan Uhud",
+        question: "6. Apakah tugas khas yang diamanahkan kepada tentera pemanah?",
+        options: [
+          "Mengumpul harta rampasan perang dengan segera",
+          "Berjaga-jaga dan tidak meninggalkan posisi di atas bukit walau apa pun yang berlaku",
+          "Menyerang barisan hadapan musuh secara bersemuka",
+          "Melindungi laluan keluar dari kota Madinah"
+        ],
+        correct: 1,
+        explanation: "Rasulullah SAW berpesan tegas agar pasukan pemanah tetap berada di atas bukit sama ada tentera Islam menang atau kalah."
+      },
+      {
+        category: "Peperangan Uhud",
+        question: "7. Apakah sebab utama sebahagian tentera pemanah meninggalkan Bukit Uhud?",
+        options: [
+          "Kerana menyangka peperangan telah tamat dan ingin mengutip harta rampasan",
+          "Kerana kehabisan anak panah untuk bertempur",
+          "Kerana diarah oleh panglima tentera Islam untuk berundur",
+          "Kerana diserang secara berdepan oleh musuh"
+        ],
+        correct: 0,
+        explanation: "Apabila melihat musuh berundur, sebahagian pemanah turun mengutip harta rampasan walaupun dilarang oleh Abdullah bin Jubair."
+      },
+      {
+        category: "Peperangan Uhud",
+        question: "8. Berapakah bilangan tentera Islam yang gugur mati syahid dalam Perang Uhud?",
+        options: [
+          "30 orang",
+          "50 orang",
+          "70 orang",
+          "100 orang"
+        ],
+        correct: 2,
+        explanation: "Seramai 70 orang sahabat telah gugur syahid dalam Perang Uhud, termasuk Saidina Hamzah RA."
+      },
+      {
+        category: "Peperangan Uhud",
+        question: "9. Berapakah bilangan tentera musyrikin yang terbunuh?",
+        options: [
+          "15 orang",
+          "30 orang",
+          "50 orang",
+          "70 orang"
+        ],
+        correct: 1,
+        explanation: "Seramai 30 orang tentera musyrikin Quraisy terbunuh dalam pertempuran tersebut."
+      },
+      {
+        category: "Peperangan Uhud",
+        question: "10. Berapakah jumlah tentera Islam yang ditawan oleh tentera musyrikin dalam Perang Uhud?",
+        options: [
+          "Tiada seorang pun tentera Islam ditawan",
+          "100 orang",
+          "140 orang",
+          "120 orang"
+        ],
+        correct: 2,
+        explanation: "Jawapan mengikut skema soalan: 140 orang."
+      },
+      {
+        category: "Peperangan Uhud",
+        question: "11. Apakah faktor utama yang menyebabkan berlakunya Peperangan Uhud?",
+        options: [
+          "Keinginan kaum Quraisy untuk menuntut bela atas kekalahan mereka dalam Perang Badar",
+          "Perebutan kawasan perdagangan di Kota Makkah",
+          "Pelanggaran Perjanjian Hudaibiyah oleh musyrikin",
+          "Serangan mengejut daripada pihak Yahudi di Madinah"
+        ],
+        correct: 0,
+        explanation: "Kaum musyrikin Quraisy ingin membalas dendam atas kekalahan besar mereka dalam Perang Badar pada tahun ke-2 Hijrah."
+      },
+      {
+        category: "Peperangan Uhud",
+        question: "12. Siapakah yang memenangi Peperangan Uhud pada fasa akhir pertempuran?",
+        options: [
+          "Tentera Islam",
+          "Kaum Musyrikin Quraisy",
+          "Pihak Yahudi Madinah",
+          "Seri (tiada pemenang)"
+        ],
+        correct: 1,
+        explanation: "Pada fasa akhir, serangan balas berkuda musyrikin dari arah belakang bukit menyebabkan kelebihan berpihak kepada kaum Musyrikin Quraisy."
+      },
+      {
+        category: "Peperangan Uhud",
+        question: "13. Siapakah ketua kaum munafik yang menarik balik tenteranya sebelum Perang Uhud bermula?",
+        options: [
+          "Abu Sufyan bin Harb",
+          "Abdullah bin Ubai bin Salul",
+          "Abu Jahal",
+          "Umayyah bin Khalaf"
+        ],
+        correct: 1,
+        explanation: "Abdullah bin Ubai bin Salul bersama 300 orang pengikutnya berpatah balik ke Madinah sebelum peperangan bermula."
+      },
+      {
+        category: "Peperangan Uhud",
+        question: "14. Siapakah antara bapa saudara Rasulullah SAW yang gugur syahid dalam Perang Uhud?",
+        options: [
+          "Saidina Hamzah bin Abdul Muthalib",
+          "Saidina Abu Talib bin Abdul Muthalib",
+          "Al-Abbas bin Abdul Muthalib",
+          "Abu Lahab bin Abdul Muthalib"
+        ],
+        correct: 0,
+        explanation: "Saidina Hamzah bin Abdul Muthalib (Singa Allah) gugur syahid dalam Perang Uhud."
+      },
+
+      // --- 15 SOALAN PEPERANGAN KHANDAQ (TEPAT DARIPADA PENGGUNA) ---
+      {
+        category: "Peperangan Khandaq",
+        question: "15. Apakah nama lain bagi Peperangan Khandaq?",
+        options: [
+          "Perang Badar",
+          "Perang Ahzab",
+          "Perang Uhud",
+          "Perang Hunain"
+        ],
+        correct: 1,
+        explanation: "Peperangan Khandaq juga dikenali sebagai Perang Ahzab kerana pakatan bersekutu tentera musuh."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "16. Peperangan Khandaq berlaku pada tahun berapakah Hijrah?",
+        options: [
+          "Tahun 2 Hijrah",
+          "Tahun 3 Hijrah",
+          "Tahun 5 Hijrah",
+          "Tahun 8 Hijrah"
+        ],
+        correct: 2,
+        explanation: "Peperangan Khandaq berlaku pada bulan Syawal Tahun ke-5 Hijrah."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "17. Siapakah yang mencadangkan supaya parit digali untuk mempertahankan Kota Madinah?",
+        options: [
+          "Abu Bakar As-Siddiq",
+          "Umar bin Al-Khattab",
+          "Ali bin Abi Talib",
+          "Salman Al-Farisi"
+        ],
+        correct: 3,
+        explanation: "Saidina Salman Al-Farisi RA mencadangkan strategi menggali parit besar di utara Kota Madinah."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "18. Apakah maksud perkataan Khandaq?",
+        options: [
+          "Bukit",
+          "Parit",
+          "Sungai",
+          "Gunung"
+        ],
+        correct: 1,
+        explanation: "Perkataan Arab 'Khandaq' bermaksud parit pertahanan yang digali dalam dan luas."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "19. Siapakah pemimpin tentera Islam dalam Peperangan Khandaq?",
+        options: [
+          "Nabi Muhammad SAW",
+          "Abu Sufyan",
+          "Khalid bin Al-Walid",
+          "Abu Jahal"
+        ],
+        correct: 0,
+        explanation: "Nabi Muhammad SAW sendiri memimpin tentera Islam dan turut sama menggali parit bersama para sahabat."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "20. Siapakah yang mengetuai tentera musyrikin dalam Peperangan Khandaq?",
+        options: [
+          "Abu Talib",
+          "Abu Sufyan",
+          "Bilal bin Rabah",
+          "Hamzah bin Abdul Muttalib"
+        ],
+        correct: 1,
+        explanation: "Abu Sufyan bin Harb mengetuai pasukan tentera bersekutu musyrikin."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "21. Mengapakah kaum Muslimin menggali parit di sekitar Kota Madinah?",
+        options: [
+          "Untuk mengairi tanaman",
+          "Untuk membina tempat tinggal",
+          "Untuk menghalang kemaraan musuh",
+          "Untuk memudahkan perjalanan"
+        ],
+        correct: 2,
+        explanation: "Parit digali bagi menyekat kemaraan tentera berkuda musuh yang jauh lebih ramai memasuki Kota Madinah."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "22. Berapakah anggaran jumlah tentera Islam dalam Peperangan Khandaq?",
+        options: [
+          "1,000 orang",
+          "3,000 orang",
+          "10,000 orang",
+          "20,000 orang"
+        ],
+        correct: 1,
+        explanation: "Anggaran jumlah tentera Islam yang mempertahankan Madinah ialah seramai 3,000 orang."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "23. Berapakah anggaran jumlah tentera bersekutu (Ahzab)?",
+        options: [
+          "1,000 orang",
+          "3,000 orang",
+          "5,000 orang",
+          "10,000 orang"
+        ],
+        correct: 3,
+        explanation: "Tentera bersekutu (Ahzab) berjumlah kira-kira 10,000 orang yang mengepung Madinah."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "24. Apakah yang dimaksudkan dengan Ahzab?",
+        options: [
+          "Kumpulan orang Islam",
+          "Golongan kanak-kanak",
+          "Gabungan beberapa kumpulan atau pakatan",
+          "Kumpulan pedagang"
+        ],
+        correct: 2,
+        explanation: "Ahzab bermaksud gabungan beberapa kabilah dan kumpulan musuh yang berpakat menyerang Madinah."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "25. Apakah cabaran yang dihadapi oleh kaum Muslimin semasa Peperangan Khandaq?",
+        options: [
+          "Kekurangan makanan dan cuaca sejuk",
+          "Kekurangan tempat tinggal sahaja",
+          "Kehilangan harta benda sahaja",
+          "Kekurangan kenderaan"
+        ],
+        correct: 0,
+        explanation: "Kaum Muslimin diuji dengan kelaparan yang bersangatan, kekurangan makanan serta cuaca malam yang sangat sejuk."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "26. Bagaimanakah Allah SWT membantu kaum Muslimin menghadapi tentera Ahzab?",
+        options: [
+          "Menghantar bantuan makanan sahaja",
+          "Menghantar angin kencang yang memporak-perandakan tentera musuh",
+          "Menghantar tentera dari Rom",
+          "Menurunkan hujan emas"
+        ],
+        correct: 1,
+        explanation: "Allah SWT menghantar ribut angin kencang dan sejuk yang menerbangkan khemah serta memadamkan api tentera Ahzab."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "27. Apakah kesudahan Peperangan Khandaq?",
+        options: [
+          "Tentera Islam mengalami kekalahan",
+          "Kota Madinah ditawan musuh",
+          "Tentera Ahzab berundur dan umat Islam terselamat",
+          "Tentera Islam meninggalkan Madinah"
+        ],
+        correct: 2,
+        explanation: "Tentera Ahzab akhirnya berundur pulang dengan ketakutan dan umat Islam terselamat tanpa pertempuran besar."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "28. Apakah sifat terpuji yang ditunjukkan oleh para sahabat semasa menggali parit?",
+        options: [
+          "Malas dan mementingkan diri",
+          "Sabar, bekerjasama dan bersungguh-sungguh",
+          "Sombong dan angkuh",
+          "Takut dan berputus asa"
+        ],
+        correct: 1,
+        explanation: "Para sahabat menunjukkan kesabaran tinggi, semangat kerjasama dan kesungguhan walaupun dalam keadaan lapar."
+      },
+      {
+        category: "Peperangan Khandaq",
+        question: "29. Apakah pengajaran utama daripada peristiwa Peperangan Khandaq?",
+        options: [
+          "Kita hendaklah mengutamakan kepentingan diri sendiri.",
+          "Kita hendaklah mudah berputus asa apabila menghadapi kesusahan.",
+          "Kita hendaklah sentiasa berusaha, bersabar, bekerjasama dan bertawakal kepada Allah SWT.",
+          "Kita hendaklah mengelakkan diri daripada membantu orang lain."
+        ],
+        correct: 2,
+        explanation: "Peristiwa Khandaq mengajar kita supaya berusaha merancang strategi, bersabar, bekerjasama dan bertawakal kepada Allah SWT."
+      },
+
+      // --- 21 SOALAN TAJWID: NUN SUKUN DAN TANWIN (BERBARIS PENUH) ---
+      {
+        category: "Tajwid: Izhar Halqi",
+        question: "30. Apakah hukum tajwid bagi Nun Sukun bertemu huruf Ha (هـ) dalam kalimah berikut?",
+        arabic: "مِنْ هَادٍ",
+        options: [
+          "Izhar Halqi (dibaca jelas tanpa dengung)",
+          "Idgham Ma'al Ghunnah",
+          "Iqlab",
+          "Ikhfa' Haqiqi"
+        ],
+        correct: 0,
+        explanation: "Huruf Ha (هـ) ialah huruf halkum (Izhar Halqi), maka Nun Sukun dibaca jelas dan nyata tanpa dengung."
+      },
+      {
+        category: "Tajwid: Izhar Halqi",
+        question: "31. Manakah antara berikut merupakan 6 huruf Izhar Halqi?",
+        options: [
+          "ء هـ ع ح غ خ",
+          "ي ن م و",
+          "ل ر",
+          "ب"
+        ],
+        correct: 0,
+        explanation: "Enam huruf Izhar Halqi keluar dari kerongkong (halkum): Hamzah (ء), Ha (هـ), 'Ain (ع), Ha pedas (ح), Ghain (غ), Kha (خ)."
+      },
+      {
+        category: "Tajwid: Izhar Halqi",
+        question: "32. Bagaimanakah cara bacaan Tanwin bertemu huruf 'Ain (ع) dalam potongan ayat ini?",
+        arabic: "سَمِيعٌ عَلِيمٌ",
+        options: [
+          "Dibaca dengan dengung 2 harakat",
+          "Dibaca jelas dan nyata tanpa dengung",
+          "Ditukar kepada bunyi Mim",
+          "Disembunyikan bunyi Tanwin"
+        ],
+        correct: 1,
+        explanation: "Tanwin bertemu huruf 'Ain (ع) ialah Izhar Halqi; bacaannya hendaklah dijelaskan tanpa dengung."
+      },
+      {
+        category: "Tajwid: Izhar Halqi",
+        question: "33. Kenal pasti hukum tajwid bagi kalimah berbaris di bawah:",
+        arabic: "مَنْ آمَنَ",
+        options: [
+          "Ikhfa' Haqiqi",
+          "Idgham Bila Ghunnah",
+          "Izhar Halqi",
+          "Iqlab"
+        ],
+        correct: 2,
+        explanation: "Nun Sukun bertemu huruf Hamzah (أ) dibaca dengan jelas (Izhar Halqi)."
+      },
+      {
+        category: "Tajwid: Idgham Ma'al Ghunnah",
+        question: "34. Apakah huruf-huruf bagi hukum Idgham Ma'al Ghunnah?",
+        options: [
+          "ي ن م و (يَنْمُو)",
+          "ل ر",
+          "ء هـ ع ح غ خ",
+          "ق ط ب ج د"
+        ],
+        correct: 0,
+        explanation: "Huruf Idgham Ma'al Ghunnah terhimpun dalam kalimah يَنْمُو iaitu Ya (ي), Nun (ن), Mim (م), dan Wau (و)."
+      },
+      {
+        category: "Tajwid: Idgham Ma'al Ghunnah",
+        question: "35. Apakah hukum tajwid apabila Nun Sukun bertemu huruf Ya (ي) dalam kalimah ini?",
+        arabic: "فَمَنْ يَعْمَلْ",
+        options: [
+          "Izhar Halqi",
+          "Idgham Ma'al Ghunnah",
+          "Idgham Bila Ghunnah",
+          "Iqlab"
+        ],
+        correct: 1,
+        explanation: "Nun Sukun bertemu huruf Ya (ي) dimasukkan ke dalam huruf Ya berserta dengung 2 harakat (Idgham Ma'al Ghunnah)."
+      },
+      {
+        category: "Tajwid: Idgham Ma'al Ghunnah",
+        question: "36. Bagaimanakah cara bacaan bagi potongan ayat al-Quran berikut?",
+        arabic: "مِنْ مَاءٍ مَهِينٍ",
+        options: [
+          "Dimasukkan dengan dengung 2 harakat",
+          "Dibaca jelas tanpa dengung",
+          "Ditukar bunyi kepada Ba",
+          "Dimatikan tanpa bunyi dengung"
+        ],
+        correct: 0,
+        explanation: "Nun Sukun bertemu Mim (م) ialah Idgham Ma'al Ghunnah dan wajib didengungkan kadar 2 harakat."
+      },
+      {
+        category: "Tajwid: Idgham Ma'al Ghunnah",
+        question: "37. Tandakan hukum yang tepat bagi Tanwin bertemu huruf Wau (و):",
+        arabic: "وَوَالِدٍ وَمَا وَلَدَ",
+        options: [
+          "Idgham Bila Ghunnah",
+          "Ikhfa' Haqiqi",
+          "Idgham Ma'al Ghunnah",
+          "Izhar Halqi"
+        ],
+        correct: 2,
+        explanation: "Tanwin kasratain bertemu huruf Wau (و) dibaca secara Idgham Ma'al Ghunnah (masukkan beserta dengung)."
+      },
+      {
+        category: "Tajwid: Idgham Bila Ghunnah",
+        question: "38. Berapakah huruf bagi hukum Idgham Bila Ghunnah?",
+        options: [
+          "2 huruf iaitu Lam (ل) dan Ra (ر)",
+          "4 huruf iaitu ي ن م و",
+          "1 huruf iaitu Ba (ب)",
+          "15 huruf"
+        ],
+        correct: 0,
+        explanation: "Idgham Bila Ghunnah hanya mempunyai 2 huruf sahaja iaitu Lam (ل) dan Ra (ر)."
+      },
+      {
+        category: "Tajwid: Idgham Bila Ghunnah",
+        question: "39. Apakah hukum tajwid apabila Nun Sukun bertemu huruf Ra (ر) dalam kalimah ini?",
+        arabic: "مِنْ رَبِّهِمْ",
+        options: [
+          "Idgham Ma'al Ghunnah",
+          "Idgham Bila Ghunnah",
+          "Iqlab",
+          "Izhar Halqi"
+        ],
+        correct: 1,
+        explanation: "Nun Sukun bertemu huruf Ra (ر) dimasukkan terus ke dalam huruf Ra tanpa dengung (Idgham Bila Ghunnah)."
+      },
+      {
+        category: "Tajwid: Idgham Bila Ghunnah",
+        question: "40. Bagaimanakah cara bacaan Tanwin bertemu huruf Lam (ل) di bawah?",
+        arabic: "هُدًى لِلْمُتَّقِينَ",
+        options: [
+          "Dimasukkan ke huruf Lam tanpa dengung",
+          "Dimasukkan ke huruf Lam dengan dengung panjang",
+          "Dibaca bunyi 'N' yang jelas",
+          "Ditukar kepada huruf Mim"
+        ],
+        correct: 0,
+        explanation: "Hukumnya ialah Idgham Bila Ghunnah; bunyi Tanwin dimasukkan sepenuhnya ke dalam huruf Lam tanpa dengung."
+      },
+      {
+        category: "Tajwid: Idgham Bila Ghunnah",
+        question: "41. Apakah maksud istilah 'Bila Ghunnah' dalam ilmu Tajwid?",
+        options: [
+          "Dengan dengung",
+          "Tanpa dengung",
+          "Menukar huruf",
+          "Menjelaskan sebutan"
+        ],
+        correct: 1,
+        explanation: "'Bila Ghunnah' bermaksud tanpa dengung."
+      },
+      {
+        category: "Tajwid: Iqlab",
+        question: "42. Apakah satu-satunya huruf bagi hukum Iqlab?",
+        options: [
+          "Mim (م)",
+          "Ba (ب)",
+          "Nun (ن)",
+          "Fa (ف)"
+        ],
+        correct: 1,
+        explanation: "Hukum Iqlab hanya berlaku apabila Nun Sukun atau Tanwin bertemu huruf Ba (ب)."
+      },
+      {
+        category: "Tajwid: Iqlab",
+        question: "43. Apakah hukum tajwid bagi kalimah yang bergaris bawah dalam potongan ini?",
+        arabic: "مِنْ بَعْدِ",
+        options: [
+          "Izhar Halqi",
+          "Idgham Ma'al Ghunnah",
+          "Iqlab",
+          "Ikhfa' Haqiqi"
+        ],
+        correct: 2,
+        explanation: "Nun Sukun bertemu huruf Ba (ب) ialah hukum Iqlab."
+      },
+      {
+        category: "Tajwid: Iqlab",
+        question: "44. Bagaimanakah cara bacaan hukum Iqlab dalam kalimah berikut?",
+        arabic: "سَمِيعٌ بَصِيرٌ",
+        options: [
+          "Menukarkan bunyi Tanwin kepada Mim (م) disertai dengung 2 harakat",
+          "Membaca bunyi Tanwin dengan jelas tanpa dengung",
+          "Memasukkan terus ke huruf Ba tanpa dengung",
+          "Memanjangkan bacaan 6 harakat"
+        ],
+        correct: 0,
+        explanation: "Iqlab bermaksud menukar bunyi Nun Sukun/Tanwin kepada bunyi huruf Mim ringan disertai dengung 2 harakat."
+      },
+      {
+        category: "Tajwid: Iqlab",
+        question: "45. Tandakan contoh bacaan Iqlab yang betul:",
+        arabic: "أَنْبِئْهُمْ",
+        options: [
+          "Nun Sukun bertukar menjadi bunyi Mim berdengung",
+          "Nun Sukun dibaca jelas seperti Izhar",
+          "Nun Sukun digugurkan terus",
+          "Dibaca Idgham Bila Ghunnah"
+        ],
+        correct: 0,
+        explanation: "Dalam kalimah أَنْبِئْهُمْ, Nun Sukun bertemu Ba dibaca secara Iqlab (bunyi Mim berdengung)."
+      },
+      {
+        category: "Tajwid: Ikhfa' Haqiqi",
+        question: "46. Berapakah jumlah huruf bagi hukum Ikhfa' Haqiqi?",
+        options: [
+          "6 huruf",
+          "4 huruf",
+          "15 huruf",
+          "2 huruf"
+        ],
+        correct: 2,
+        explanation: "Ikhfa' Haqiqi mempunyai 15 huruf iaitu baki huruf hijaiyah selain huruf Izhar, Idgham dan Iqlab."
+      },
+      {
+        category: "Tajwid: Ikhfa' Haqiqi",
+        question: "47. Apakah hukum tajwid apabila Nun Sukun bertemu huruf Sad (ص) dalam ayat ini?",
+        arabic: "عَنْ صَلَاتِهِمْ",
+        options: [
+          "Izhar Halqi",
+          "Ikhfa' Haqiqi",
+          "Iqlab",
+          "Idgham Bila Ghunnah"
+        ],
+        correct: 1,
+        explanation: "Huruf Sad (ص) ialah salah satu daripada 15 huruf Ikhfa' Haqiqi; dibaca samar-samar dengan dengung 2 harakat."
+      },
+      {
+        category: "Tajwid: Ikhfa' Haqiqi",
+        question: "48. Bagaimanakah cara bacaan bagi kalimah berikut?",
+        arabic: "مِنْ شَرِّ مَا خَلَقَ",
+        options: [
+          "Menyembunyikan sebutan Nun Sukun beserta dengung 2 harakat",
+          "Menjelaskan bunyi Nun Sukun tanpa dengung",
+          "Menukar bunyi Nun kepada Mim",
+          "Memasukkan Nun ke dalam Syin tanpa dengung"
+        ],
+        correct: 0,
+        explanation: "Nun Sukun bertemu huruf Syin (ش) dibaca secara Ikhfa' Haqiqi (samar-samar dan berdengung 2 harakat)."
+      },
+      {
+        category: "Tajwid: Ikhfa' Haqiqi",
+        question: "49. Kenal pasti hukum tajwid pada kalimah al-Quran di bawah:",
+        arabic: "اَلْإِنْسَانُ",
+        options: [
+          "Ikhfa' Haqiqi",
+          "Izhar Halqi",
+          "Idgham Ma'al Ghunnah",
+          "Iqlab"
+        ],
+        correct: 0,
+        explanation: "Nun Sukun bertemu huruf Sin (س) dalam kalimah اَلْإِنْسَانُ ialah hukum Ikhfa' Haqiqi."
+      },
+      {
+        category: "Tajwid: Ikhfa' Haqiqi",
+        question: "50. Apakah maksud perkataan 'Ikhfa'' dari segi bahasa?",
+        options: [
+          "Jelas dan nyata",
+          "Tersembunyi atau samar-samar",
+          "Memasukkan",
+          "Menukarkan"
+        ],
+        correct: 1,
+        explanation: "Ikhfa' bermaksud menyembunyikan atau menyamarkan sebutan Nun Sukun/Tanwin di antara Izhar dan Idgham berserta dengung."
+      }
+    ];
+
+    /* ============================================================================
+       2. KONFIGURASI PAPAN 50 PETAK, TANGGA & ULAR
+       ============================================================================ */
+    const TOTAL_TILES = 50;
+
+    // Tangga: Petak Kaki -> Petak Atas
+    const LADDERS = {
+      3: 14,
+      8: 22,
+      16: 29,
+      25: 38,
+      33: 46
+    };
+
+    // Ular: Petak Kepala -> Petak Ekor
+    const SNAKES = {
+      12: 4,
+      19: 7,
+      28: 15,
+      36: 21,
+      44: 31,
+      48: 35
+    };
+
+    /* ============================================================================
+       3. SINTESIS BUNYI WEB AUDIO API (TANPA FAIL AUDIO LUARAN)
+       ============================================================================ */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.15, delay = 0, vol = 0.18) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      diceRoll() {
+        for (let i = 0; i < 8; i++) {
+          this.playTone(260 + Math.random() * 280, 'triangle', 0.06, i * 0.065, 0.14);
+        }
+      }
+
+      step() {
+        this.playTone(440, 'sine', 0.09, 0, 0.15);
+        this.playTone(580, 'sine', 0.08, 0.05, 0.12);
+      }
+
+      correct() {
+        this.playTone(523.25, 'triangle', 0.14, 0, 0.2);    // C5
+        this.playTone(659.25, 'triangle', 0.14, 0.11, 0.2); // E5
+        this.playTone(783.99, 'triangle', 0.25, 0.22, 0.22); // G5
+      }
+
+      wrong() {
+        this.playTone(300, 'sawtooth', 0.18, 0, 0.14);
+        this.playTone(220, 'sawtooth', 0.28, 0.16, 0.14);
+      }
+
+      ladder() {
+        const notes = [392, 440, 493.88, 523.25, 587.33, 659.25, 783.99];
+        notes.forEach((n, idx) => this.playTone(n, 'triangle', 0.12, idx * 0.07, 0.18));
+      }
+
+      snake() {
+        const notes = [620, 540, 460, 380, 300, 220];
+        notes.forEach((n, idx) => this.playTone(n, 'sawtooth', 0.13, idx * 0.08, 0.13));
+      }
+
+      victory() {
+        const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        fanfare.forEach((n, idx) => this.playTone(n, 'triangle', 0.22, idx * 0.14, 0.24));
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    /* ============================================================================
+       4. KEADAAN PERMAINAN & PEMBOLEHUBAH THREE.JS
+       ============================================================================ */
+    let scene, camera, renderer, controls, clock;
+    let tilePositions = []; // Indeks 1..50 -> THREE.Vector3
+    let players = [];
+    let dice3D = null;
+    let diceAnimating = false;
+    let diceSpinEnd = 0;
+    let animatedPalms = [];
+    let animatedFlags = [];
+    let confettiParticles = [];
+
+    // Susunan 50 soalan yang dikocok rawak setiap sesi
+    let shuffledBoardQuestions = [];
+
+    let gameState = {
+      mode: 1, // 1 atau 2 pemain
+      charChoices: ['boy', 'girl'], // Pemain 1 default lelaki, Pemain 2 default perempuan
+      started: false,
+      currentPlayer: 0,
+      busy: false,
+      cameraMode: 'follow', // 'follow' (third-person) atau 'overview' (pandangan atas)
+      activeQuestion: null,
+      pendingMoveType: 'normal', // 'normal', 'ladder', 'snake'
+      pendingTargetTile: 1
+    };
+
+    const OVERVIEW_POS = new THREE.Vector3(0, 32, 26);
+    const OVERVIEW_TARGET = new THREE.Vector3(0, 0, 1.5);
+
+    /* ============================================================================
+       5. FUNGSI KOCOK SOALAN RAWAK (FISHER-YATES SHUFFLE)
+       ============================================================================ */
+    function shuffleQuestionsForBoard() {
+      const copy = MASTER_QUESTIONS.map(q => ({ ...q }));
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      // Simpan pada indeks 1..50 supaya sepadan dengan nombor petak 1..50
+      shuffledBoardQuestions = [null, ...copy];
+    }
+
+    /* ============================================================================
+       6. INISIALISASI DUNIA 3D PADANG PASIR ARAB (THREE.JS PURE GEOMETRY)
+       ============================================================================ */
+    function initThreeJS() {
+      const canvas = document.getElementById('game-canvas');
+      clock = new THREE.Clock();
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xfef3c7); // Langit padang pasir hangat pucat
+      scene.fog = new THREE.FogExp2(0xfef3c7, 0.0085);
+
+      camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 240);
+      camera.position.copy(OVERVIEW_POS);
+
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      // OrbitControls untuk putaran/zum manual
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.target.copy(OVERVIEW_TARGET);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.minDistance = 8;
+      controls.maxDistance = 60;
+      controls.maxPolarAngle = Math.PI / 2.15;
+      controls.update();
+
+      setupLights();
+      buildArabDesertEnvironment();
+      buildBoard50Tiles();
+      buildLaddersAndSnakes3D();
+      build3DDice();
+      createStudentCharacters();
+
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function setupLights() {
+      // Hemisphere Light (Langit hangat & pantulan pasir keemasan)
+      const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0xd97706, 0.78);
+      hemiLight.position.set(0, 40, 0);
+      scene.add(hemiLight);
+
+      // Directional Light (Matahari Padang Pasir dengan bayang lembut)
+      const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.95);
+      dirLight.position.set(22, 36, 20);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 5;
+      dirLight.shadow.camera.far = 95;
+      const d = 28;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      dirLight.shadow.bias = -0.0005;
+      scene.add(dirLight);
+    }
+
+    /* ============================================================================
+       7. PEMBINAAN PERSEKITARAN PADANG PASIR ARAB LOW-POLY
+       ============================================================================ */
+    function buildArabDesertEnvironment() {
+      // Hamparan Pasir Utama
+      const groundGeo = new THREE.PlaneGeometry(180, 180, 32, 32);
+      const posAttr = groundGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i);
+        const y = posAttr.getY(i);
+        const dist = Math.sqrt(x * x + y * y);
+        // Rata di tengah papan, beralun di pinggir padang pasir
+        if (dist > 17) {
+          const wave = Math.sin(x * 0.14) * Math.cos(y * 0.14) * 1.6 + Math.sin(dist * 0.2) * 0.8;
+          posAttr.setZ(i, Math.max(0, wave));
+        }
+      }
+      groundGeo.computeVertexNormals();
+
+      const groundMat = new THREE.MeshStandardMaterial({
+        color: 0xfde68a,
+        roughness: 0.9,
+        metalness: 0.02
+      });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // Bukit-Bukau Pasir Beralun di Sekeliling Padang Pasir
+      const duneConfigs = [
+        { x: -24, z: -18, r: 8, h: 4.5, c: 0xfcd34d },
+        { x: 25, z: -20, r: 9.5, h: 5.2, c: 0xfbbf24 },
+        { x: -28, z: 14, r: 7.5, h: 3.8, c: 0xfcd34d },
+        { x: 27, z: 16, r: 8.5, h: 4.2, c: 0xfde047 },
+        { x: 0, z: -26, r: 11, h: 5.5, c: 0xfbbf24 }
+      ];
+      duneConfigs.forEach(d => {
+        const duneGeo = new THREE.ConeGeometry(d.r, d.h, 7);
+        const duneMat = new THREE.MeshStandardMaterial({ color: d.c, roughness: 0.92, flatShading: true });
+        const dune = new THREE.Mesh(duneGeo, duneMat);
+        dune.position.set(d.x, d.h / 2 - 0.2, d.z);
+        dune.scale.set(1.4, 1, 1.1);
+        dune.receiveShadow = true;
+        scene.add(dune);
+      });
+
+      // --- REPLIKA BUKIT UHUD & BUKIT PEMANAH (SUDUT KIRI BELAKANG) ---
+      const uhudGroup = new THREE.Group();
+      uhudGroup.position.set(-18, 0, -13);
+
+      const mainUhud = new THREE.Mesh(
+        new THREE.ConeGeometry(5.2, 6.2, 6),
+        new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.9, flatShading: true })
+      );
+      mainUhud.position.y = 3.0;
+      mainUhud.castShadow = true;
+      mainUhud.receiveShadow = true;
+      uhudGroup.add(mainUhud);
+
+      // Bukit Rumat (Bukit Pemanah)
+      const archersHill = new THREE.Mesh(
+        new THREE.ConeGeometry(3.0, 3.2, 6),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.9, flatShading: true })
+      );
+      archersHill.position.set(4.5, 1.5, 2.2);
+      archersHill.castShadow = true;
+      uhudGroup.add(archersHill);
+
+      // Panji Hijau di Bukit Uhud
+      createBannerFlag(uhudGroup, 4.5, 3.1, 2.2, 0x0f766e);
+      scene.add(uhudGroup);
+
+      // --- REPLIKA PARIT PERTAHANAN KHANDAQ & KOTA MADINAH MINI (KANAN BELAKANG) ---
+      const khandaqGroup = new THREE.Group();
+      khandaqGroup.position.set(18, 0, -12);
+
+      // Kubu Kota Madinah Mini (Gaya Seni Bina Arab Krim & Kubah Teal)
+      const fortBase = new THREE.Mesh(
+        new THREE.BoxGeometry(5.5, 2.6, 4.2),
+        new THREE.MeshStandardMaterial({ color: 0xfdf6e3, roughness: 0.8 })
+      );
+      fortBase.position.y = 1.3;
+      fortBase.castShadow = true;
+      khandaqGroup.add(fortBase);
+
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(1.5, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.5 })
+      );
+      dome.position.set(0, 2.6, 0);
+      dome.castShadow = true;
+      khandaqGroup.add(dome);
+
+      // Parit Khandaq (Jalur Gelap Melengkung di Hadapan Kota)
+      const trenchGeo = new THREE.BoxGeometry(7.2, 0.25, 1.3);
+      const trenchMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 1 });
+      const trench = new THREE.Mesh(trenchGeo, trenchMat);
+      trench.position.set(0, 0.12, 3.3);
+      trench.receiveShadow = true;
+      khandaqGroup.add(trench);
+
+      createBannerFlag(khandaqGroup, 2.2, 2.6, 1.6, 0x1e3a8a);
+      scene.add(khandaqGroup);
+
+      // --- OASIS & KOLAM AIR BIRU (SUDUT KIRI DEPAN) ---
+      const oasisGroup = new THREE.Group();
+      oasisGroup.position.set(-18, 0.05, 11);
+
+      const waterPool = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.4, 3.8, 0.18, 16),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.1 })
+      );
+      waterPool.scale.set(1.3, 1, 0.9);
+      waterPool.receiveShadow = true;
+      oasisGroup.add(waterPool);
+
+      const grassRing = new THREE.Mesh(
+        new THREE.RingGeometry(3.3, 4.4, 16),
+        new THREE.MeshStandardMaterial({ color: 0x86efac, side: THREE.DoubleSide })
+      );
+      grassRing.rotation.x = -Math.PI / 2;
+      grassRing.position.y = 0.03;
+      grassRing.scale.set(1.3, 0.9, 1);
+      oasisGroup.add(grassRing);
+
+      scene.add(oasisGroup);
+
+      // --- KHEMAH ARAB / SEJARAH & PERISAI KAYU (SUDUT KANAN DEPAN) ---
+      createArabTent(17.5, 0, 10.5, 0xfdf6e3, 0x0f766e);
+      createArabTent(20.5, 0, 6.5, 0xfef3c7, 0x1e3a8a);
+
+      // --- POKOK-POKOK KURMA LOW-POLY DI SEKELILING ---
+      const palmCoords = [
+        [-21, 9], [-15, 14], [-20, 14],
+        [15, 13], [21, 13], [22, 3],
+        [-22, -6], [22, -6], [-13, -16], [13, -16]
+      ];
+      palmCoords.forEach(([px, pz], idx) => {
+        createDatePalm(px, pz, 0.85 + (idx % 3) * 0.2);
+      });
+
+      // --- GERBANG PINTU MASUK ARAB DI PETAK 1 & KUBAH TAMAT DI PETAK 50 ---
+      buildDesertArchway();
+    }
+
+    function createDatePalm(x, z, scale = 1) {
+      const palm = new THREE.Group();
+      palm.position.set(x, 0, z);
+      palm.scale.setScalar(scale);
+
+      // Batang kurma bersegmen
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.9, flatShading: true });
+      for (let i = 0; i < 5; i++) {
+        const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.24 - i * 0.02, 0.3 - i * 0.02, 0.95, 6), trunkMat);
+        seg.position.set(Math.sin(i * 0.2) * 0.15, 0.45 + i * 0.85, 0);
+        seg.rotation.z = -0.06 * i;
+        seg.castShadow = true;
+        palm.add(seg);
+      }
+
+      // Pelepah daun kurma hijau lembut
+      const crown = new THREE.Group();
+      crown.position.set(0.25, 4.5, 0);
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7, flatShading: true });
+
+      for (let a = 0; a < 7; a++) {
+        const angle = (a / 7) * Math.PI * 2;
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.3, 4), leafMat);
+        leaf.position.set(Math.cos(angle) * 0.95, -0.1, Math.sin(angle) * 0.95);
+        leaf.rotation.z = -Math.cos(angle) * 1.15;
+        leaf.rotation.x = Math.sin(angle) * 1.15;
+        leaf.castShadow = true;
+        crown.add(leaf);
+      }
+
+      palm.add(crown);
+      animatedPalms.push(crown);
+      scene.add(palm);
+    }
+
+    function createArabTent(x, y, z, bodyColor, stripeColor) {
+      const tent = new THREE.Group();
+      tent.position.set(x, y, z);
+
+      const base = new THREE.Mesh(
+        new THREE.ConeGeometry(2.3, 2.4, 4),
+        new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.85, flatShading: true })
+      );
+      base.position.y = 1.2;
+      base.rotation.y = Math.PI / 4;
+      base.castShadow = true;
+      tent.add(base);
+
+      const topCap = new THREE.Mesh(
+        new THREE.ConeGeometry(0.95, 0.95, 4),
+        new THREE.MeshStandardMaterial({ color: stripeColor, roughness: 0.7, flatShading: true })
+      );
+      topCap.position.y = 2.05;
+      topCap.rotation.y = Math.PI / 4;
+      tent.add(topCap);
+
+      scene.add(tent);
+    }
+
+    function createBannerFlag(parent, x, y, z, colorHex) {
+      const pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.06, 2.2, 6),
+        new THREE.MeshStandardMaterial({ color: 0xfdf6e3 })
+      );
+      pole.position.set(x, y + 1.1, z);
+      parent.add(pole);
+
+      const flag = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.65, 0.06),
+        new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.5 })
+      );
+      flag.position.set(x + 0.55, y + 1.85, z);
+      parent.add(flag);
+      animatedFlags.push(flag);
+    }
+
+    function buildDesertArchway() {
+      // Gerbang Seni Bina Arab di hadapan Petak 1
+      const archGroup = new THREE.Group();
+      archGroup.position.set(-12.2, 0, 9.6);
+
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0xfdf6e3, roughness: 0.7 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.5 });
+
+      const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.8, 0.6), pillarMat);
+      leftPillar.position.set(0, 1.4, -1.2);
+      leftPillar.castShadow = true;
+      archGroup.add(leftPillar);
+
+      const rightPillar = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.8, 0.6), pillarMat);
+      rightPillar.position.set(0, 1.4, 1.2);
+      rightPillar.castShadow = true;
+      archGroup.add(rightPillar);
+
+      const topBeam = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 3.2), accentMat);
+      topBeam.position.set(0, 2.9, 0);
+      topBeam.castShadow = true;
+      archGroup.add(topBeam);
+
+      scene.add(archGroup);
+    }
+
+    /* ============================================================================
+       8. PEMBINAAN LALUAN 50 PETAK ULAR & TANGGA (1–50)
+       ============================================================================ */
+    function createTileNumberTexture(num, bgColor, textColor, badgeIcon = '') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      // Latar belakang petak
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Bingkai dalam
+      ctx.strokeStyle = 'rgba(15, 118, 110, 0.35)';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(12, 12, 232, 232);
+
+      // Nombor Petak Besar
+      ctx.fillStyle = textColor;
+      ctx.font = 'bold 108px Fredoka, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(num), 128, badgeIcon ? 112 : 132);
+
+      // Ikon Tangga / Ular / Tamat jika ada
+      if (badgeIcon) {
+        ctx.font = 'bold 46px Arial, sans-serif';
+        ctx.fillText(badgeIcon, 128, 198);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function buildBoard50Tiles() {
+      // Tapak Papan Permainan Utama
+      const boardBase = new THREE.Mesh(
+        new THREE.BoxGeometry(24.5, 0.45, 14.2),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.85 })
+      );
+      boardBase.position.set(0, 0.2, 0);
+      boardBase.receiveShadow = true;
+      scene.add(boardBase);
+
+      // Grid Boustrophedon (Ular & Tangga Klasik): 5 Baris x 10 Lajur = 50 Petak
+      const cols = 10;
+      const rows = 5;
+      const spacingX = 2.25;
+      const spacingZ = 2.45;
+      const startX = -((cols - 1) * spacingX) / 2;
+      const startZ = ((rows - 1) * spacingZ) / 2;
+
+      // Palet warna 5 zon lembut sesuai tema
+      const zoneColors = [
+        '#fdf6e3', // Zon 1: Krim lembut
+        '#dcfce7', // Zon 2: Hijau lembut
+        '#e0f2fe', // Zon 3: Biru pucat
+        '#fce7f3', // Zon 4: Merah jambu lembut
+        '#fef3c7'  // Zon 5: Emas lembut
+      ];
+
+      tilePositions = [null];
+
+      for (let num = 1; num <= TOTAL_TILES; num++) {
+        const idx = num - 1;
+        const row = Math.floor(idx / cols);
+        const colInRow = idx % cols;
+        // Arah zigzag (kiri ke kanan, kemudian kanan ke kiri)
+        const col = (row % 2 === 0) ? colInRow : (cols - 1 - colInRow);
+
+        const x = startX + col * spacingX;
+        const z = startZ - row * spacingZ;
+        const y = 0.55;
+
+        tilePositions[num] = new THREE.Vector3(x, y, z);
+
+        let bgHex = zoneColors[row];
+        let txtHex = '#1e3a8a';
+        let icon = '';
+
+        if (num === 1) {
+          bgHex = '#86efac';
+          icon = 'MULA';
+        } else if (num === 50) {
+          bgHex = '#0f766e';
+          txtHex = '#fdf6e3';
+          icon = '🏆';
+        } else if (LADDERS[num]) {
+          bgHex = '#bbf7d0';
+          icon = '🪜▲';
+        } else if (SNAKES[num]) {
+          bgHex = '#fbcfe8';
+          txtHex = '#9d174d';
+          icon = '🐍▼';
+        }
+
+        const topTex = createTileNumberTexture(num, bgHex, txtHex, icon);
+        const sideMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.7 });
+        const topMat = new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.6 });
+
+        const tileMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(2.02, 0.28, 2.18),
+          [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]
+        );
+        tileMesh.position.set(x, y - 0.12, z);
+        tileMesh.receiveShadow = true;
+        tileMesh.castShadow = true;
+        scene.add(tileMesh);
+      }
+    }
+
+    /* ============================================================================
+       9. VISUAL TANGGA 3D & ULAR KARTUN 3D
+       ============================================================================ */
+    function buildLaddersAndSnakes3D() {
+      // --- BINA TANGGA 3D (KAYU EMAS) ---
+      const railMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4, metalness: 0.2 });
+      const rungMat = new THREE.MeshStandardMaterial({ color: 0xfdf6e3, roughness: 0.5 });
+
+      Object.entries(LADDERS).forEach(([fromStr, toNum]) => {
+        const fromNum = parseInt(fromStr, 10);
+        const p1 = tilePositions[fromNum];
+        const p2 = tilePositions[toNum];
+
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+        mid.y = 0.72;
+
+        const ladderGroup = new THREE.Group();
+        ladderGroup.position.copy(mid);
+
+        // Halakan tangga dari p1 ke p2
+        const angleY = Math.atan2(dir.x, dir.z);
+        ladderGroup.rotation.y = angleY;
+
+        const railWidth = 0.55;
+        const leftRail = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, len, 8), railMat);
+        leftRail.rotation.x = Math.PI / 2;
+        leftRail.position.x = -railWidth / 2;
+        leftRail.castShadow = true;
+        ladderGroup.add(leftRail);
+
+        const rightRail = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, len, 8), railMat);
+        rightRail.rotation.x = Math.PI / 2;
+        rightRail.position.x = railWidth / 2;
+        rightRail.castShadow = true;
+        ladderGroup.add(rightRail);
+
+        // Anak-anak tangga
+        const steps = Math.max(4, Math.floor(len / 0.65));
+        for (let s = 1; s < steps; s++) {
+          const t = (s / steps - 0.5) * len;
+          const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, railWidth, 8), rungMat);
+          rung.rotation.z = Math.PI / 2;
+          rung.position.z = t;
+          rung.castShadow = true;
+          ladderGroup.add(rung);
+        }
+
+        scene.add(ladderGroup);
+      });
+
+      // --- BINA ULAR KARTUN 3D (MELINGKAR & COMEL) ---
+      const snakePalette = [0xec4899, 0x0f766e, 0xef4444, 0x8b5cf6, 0xf97316, 0x06b6d4];
+      let sIdx = 0;
+
+      Object.entries(SNAKES).forEach(([headStr, tailNum]) => {
+        const headNum = parseInt(headStr, 10);
+        const pHead = tilePositions[headNum];
+        const pTail = tilePositions[tailNum];
+        const colorHex = snakePalette[sIdx % snakePalette.length];
+        sIdx++;
+
+        // Laluan melengkung S (CatmullRomCurve3) antara kepala dan ekor
+        const mid1 = new THREE.Vector3().lerpVectors(pHead, pTail, 0.33);
+        const mid2 = new THREE.Vector3().lerpVectors(pHead, pTail, 0.66);
+        const perp = new THREE.Vector3(-(pTail.z - pHead.z), 0, pTail.x - pHead.x).normalize();
+
+        mid1.addScaledVector(perp, 0.95);
+        mid2.addScaledVector(perp, -0.95);
+
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(pHead.x, 0.78, pHead.z),
+          new THREE.Vector3(mid1.x, 0.85, mid1.z),
+          new THREE.Vector3(mid2.x, 0.82, mid2.z),
+          new THREE.Vector3(pTail.x, 0.68, pTail.z)
+        ]);
+
+        const tubeGeo = new THREE.TubeGeometry(curve, 24, 0.16, 10, false);
+        const tubeMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45 });
+        const bodyMesh = new THREE.Mesh(tubeGeo, tubeMat);
+        bodyMesh.castShadow = true;
+        scene.add(bodyMesh);
+
+        // Kepala Ular Comel di Petak Kepala
+        const headGroup = new THREE.Group();
+        headGroup.position.set(pHead.x, 0.88, pHead.z);
+
+        const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), tubeMat);
+        headSphere.scale.set(1.1, 0.85, 1.25);
+        headSphere.castShadow = true;
+        headGroup.add(headSphere);
+
+        // Mata Ular Putih & Anak Mata Hitam
+        const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+
+        [-0.14, 0.14].forEach(ex => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), eyeWhiteMat);
+          eye.position.set(ex, 0.16, 0.18);
+          headGroup.add(eye);
+
+          const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), pupilMat);
+          pupil.position.set(ex, 0.18, 0.23);
+          headGroup.add(pupil);
+        });
+
+        scene.add(headGroup);
+      });
+    }
+
+    /* ============================================================================
+       10. DADU 3D BERPUSING DI ATAS PAPAN
+       ============================================================================ */
+    function createDiceFaceTexture(dotsCount) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#fdf6e3';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.strokeStyle = '#0f766e';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(6, 6, 116, 116);
+
+      ctx.fillStyle = dotsCount === 1 || dotsCount === 6 ? '#be185d' : '#1e3a8a';
+      const dotPos = {
+        1: [[64, 64]],
+        2: [[36, 36], [92, 92]],
+        3: [[34, 34], [64, 64], [94, 94]],
+        4: [[36, 36], [92, 36], [36, 92], [92, 92]],
+        5: [[36, 36], [92, 36], [64, 64], [36, 92], [92, 92]],
+        6: [[38, 32], [90, 32], [38, 64], [90, 64], [38, 96], [90, 96]]
+      };
+
+      (dotPos[dotsCount] || []).forEach(([dx, dy]) => {
+        ctx.beginPath();
+        ctx.arc(dx, dy, 12, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function build3DDice() {
+      // Susunan muka BoxGeometry: +X(1), -X(6), +Y(2), -Y(5), +Z(3), -Z(4)
+      const faces = [1, 6, 2, 5, 3, 4].map(n =>
+        new THREE.MeshStandardMaterial({ map: createDiceFaceTexture(n), roughness: 0.3 })
+      );
+
+      dice3D = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.45, 1.45), faces);
+      dice3D.position.set(0, 3.2, 8.8);
+      dice3D.castShadow = true;
+      dice3D.visible = false;
+      scene.add(dice3D);
+    }
+
+    function orientDiceToValue(val) {
+      if (!dice3D) return;
+      // Putar dadu supaya nombor val menghadap ke atas (+Y)
+      const rotations = {
+        1: [0, 0, Math.PI / 2],
+        2: [0, 0, 0],
+        3: [-Math.PI / 2, 0, 0],
+        4: [Math.PI / 2, 0, 0],
+        5: [Math.PI, 0, 0],
+        6: [0, 0, -Math.PI / 2]
+      };
+      const [rx, ry, rz] = rotations[val] || [0, 0, 0];
+      dice3D.rotation.set(rx, ry, rz);
+    }
+
+    /* ============================================================================
+       11. WATAK PELAJAR 3D LOW-POLY (LELAKI & PEREMPUAN BERTUDUNG)
+       ============================================================================ */
+    function buildSingleStudentMesh(gender, bagColorHex) {
+      const group = new THREE.Group();
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfed7aa, roughness: 0.65 });
+      const whiteClothMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+      const navyBlueMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.7 });
+      const bagMat = new THREE.MeshStandardMaterial({ color: bagColorHex, roughness: 0.5 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+
+      // Kaki Kiri & Kanan
+      const leftLeg = new THREE.Group();
+      leftLeg.position.set(-0.14, 0.45, 0);
+      const lLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 0.16), gender === 'boy' ? navyBlueMat : skinMat);
+      lLegMesh.position.y = -0.18;
+      lLegMesh.castShadow = true;
+      leftLeg.add(lLegMesh);
+      const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.24), shoeMat);
+      lShoe.position.set(0, -0.38, 0.03);
+      leftLeg.add(lShoe);
+      group.add(leftLeg);
+
+      const rightLeg = new THREE.Group();
+      rightLeg.position.set(0.14, 0.45, 0);
+      const rLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 0.16), gender === 'boy' ? navyBlueMat : skinMat);
+      rLegMesh.position.y = -0.18;
+      rLegMesh.castShadow = true;
+      rightLeg.add(rLegMesh);
+      const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.24), shoeMat);
+      rShoe.position.set(0, -0.38, 0.03);
+      rightLeg.add(rShoe);
+      group.add(rightLeg);
+
+      // Badan (Baju Putih & Kain/Seluar Biru Tua #1e3a8a)
+      if (gender === 'girl') {
+        // Kain sekolah biru tua labuh
+        const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.58, 10), navyBlueMat);
+        skirt.position.y = 0.55;
+        skirt.castShadow = true;
+        group.add(skirt);
+      } else {
+        // Pinggang seluar biru tua
+        const hip = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 0.28), navyBlueMat);
+        hip.position.y = 0.54;
+        hip.castShadow = true;
+        group.add(hip);
+      }
+
+      // Baju Seragam Putih
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.48, 0.3), whiteClothMat);
+      torso.position.y = 0.86;
+      torso.castShadow = true;
+      group.add(torso);
+
+      // Beg Sandang Belakang (Teal untuk P1, Merah Jambu untuk P2)
+      const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.4, 0.18), bagMat);
+      backpack.position.set(0, 0.86, -0.22);
+      backpack.castShadow = true;
+      group.add(backpack);
+
+      // Tangan Kiri & Kanan
+      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.42, 0.13), whiteClothMat);
+      leftArm.position.set(-0.32, 0.86, 0);
+      leftArm.castShadow = true;
+      group.add(leftArm);
+
+      const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.42, 0.13), whiteClothMat);
+      rightArm.position.set(0.32, 0.86, 0);
+      rightArm.castShadow = true;
+      group.add(rightArm);
+
+      // Kepala Comel
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 14), skinMat);
+      head.position.y = 1.36;
+      head.castShadow = true;
+      group.add(head);
+
+      // Mata Comel
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+      [-0.09, 0.09].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), eyeMat);
+        eye.position.set(ex, 1.38, 0.25);
+        group.add(eye);
+      });
+
+      if (gender === 'boy') {
+        // Rambut & Songkok Hitam Kemas
+        const songkok = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.23, 0.25, 0.18, 12),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 })
+        );
+        songkok.position.y = 1.62;
+        songkok.castShadow = true;
+        group.add(songkok);
+      } else {
+        // Tudung Putih/Krim Labuh Comel untuk Pelajar Perempuan
+        const hijabMat = new THREE.MeshStandardMaterial({ color: 0xfdf6e3, roughness: 0.6 });
+        const hijabHood = new THREE.Mesh(new THREE.SphereGeometry(0.315, 14, 14), hijabMat);
+        hijabHood.position.set(0, 1.37, -0.03);
+        hijabHood.castShadow = true;
+        group.add(hijabHood);
+
+        // Labuh tudung menutupi dada & bahu
+        const hijabDrape = new THREE.Mesh(new THREE.ConeGeometry(0.39, 0.56, 12), hijabMat);
+        hijabDrape.position.set(0, 1.03, 0.01);
+        hijabDrape.castShadow = true;
+        group.add(hijabDrape);
+
+        // Pin/Reben kecil mengikut warna pemain
+        const pin = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), bagMat);
+        pin.position.set(0.18, 1.24, 0.24);
+        group.add(pin);
+      }
+
+      group.userData = { leftLeg, rightLeg, leftArm, rightArm };
+      return group;
+    }
+
+    function createStudentCharacters() {
+      // Hapus watak lama jika ada
+      players.forEach(p => {
+        if (p.mesh) scene.remove(p.mesh);
+      });
+
+      const p1Mesh = buildSingleStudentMesh(gameState.charChoices[0], 0x0f766e);
+      const p2Mesh = buildSingleStudentMesh(gameState.charChoices[1], 0xf472b6);
+
+      scene.add(p1Mesh);
+      scene.add(p2Mesh);
+
+      players = [
+        { id: 0, name: 'Pemain 1', gender: gameState.charChoices[0], tile: 1, score: 0, mesh: p1Mesh, offset: new THREE.Vector3(-0.34, 0, 0.22) },
+        { id: 1, name: 'Pemain 2', gender: gameState.charChoices[1], tile: 1, score: 0, mesh: p2Mesh, offset: new THREE.Vector3(0.34, 0, -0.22) }
+      ];
+
+      p2Mesh.visible = (gameState.mode === 2);
+      syncPlayerPositions();
+    }
+
+    function syncPlayerPositions() {
+      players.forEach(p => {
+        const pos = tilePositions[p.tile];
+        if (pos && p.mesh) {
+          p.mesh.position.copy(pos).add(p.offset);
+        }
+      });
+    }
+
+    /* ============================================================================
+       12. LOGIK SKRIN MULA & PILIHAN WATAK
+       ============================================================================ */
+    function selectMode(mode) {
+      gameState.mode = mode;
+      const btn1 = document.getElementById('mode-1p');
+      const btn2 = document.getElementById('mode-2p');
+      const p2Card = document.getElementById('p2-selector-card');
+
+      if (mode === 1) {
+        btn1.className = "btn-3d rounded-2xl py-2.5 px-3 font-display font-bold text-sm sm:text-base border-2 border-[#0f766e] bg-[#0f766e] text-white cursor-pointer flex items-center justify-center gap-2";
+        btn2.className = "btn-3d rounded-2xl py-2.5 px-3 font-display font-bold text-sm sm:text-base border-2 border-[#0f766e] bg-white text-[#0f766e] cursor-pointer flex items-center justify-center gap-2";
+        p2Card.classList.add('opacity-45', 'pointer-events-none');
+      } else {
+        btn2.className = "btn-3d rounded-2xl py-2.5 px-3 font-display font-bold text-sm sm:text-base border-2 border-[#0f766e] bg-[#0f766e] text-white cursor-pointer flex items-center justify-center gap-2";
+        btn1.className = "btn-3d rounded-2xl py-2.5 px-3 font-display font-bold text-sm sm:text-base border-2 border-[#0f766e] bg-white text-[#0f766e] cursor-pointer flex items-center justify-center gap-2";
+        p2Card.classList.remove('opacity-45', 'pointer-events-none');
+      }
+
+      createStudentCharacters();
+    }
+
+    function selectCharacter(playerIdx, gender) {
+      gameState.charChoices[playerIdx] = gender;
+
+      const prefix = playerIdx === 0 ? 'p1' : 'p2';
+      const boyBtn = document.getElementById(`${prefix}-boy`);
+      const girlBtn = document.getElementById(`${prefix}-girl`);
+
+      const activeClass = "rounded-xl py-2 px-2 text-xs sm:text-sm font-bold border-2 border-[#1e3a8a] bg-[#1e3a8a] text-white cursor-pointer transition";
+      const inactiveClass = "rounded-xl py-2 px-2 text-xs sm:text-sm font-bold border-2 border-slate-300 bg-slate-50 text-slate-700 cursor-pointer transition";
+
+      boyBtn.className = (gender === 'boy') ? activeClass : inactiveClass;
+      girlBtn.className = (gender === 'girl') ? activeClass : inactiveClass;
+
+      createStudentCharacters();
+    }
+
+    function startGame() {
+      sfx.init();
+      sfx.correct();
+
+      // Kocok 50 soalan secara rawak untuk setiap sesi baharu
+      shuffleQuestionsForBoard();
+
+      gameState.started = true;
+      gameState.currentPlayer = 0;
+      gameState.busy = false;
+      gameState.cameraMode = 'follow';
+
+      createStudentCharacters();
+      players[0].tile = 1;
+      players[0].score = 0;
+      players[1].tile = 1;
+      players[1].score = 0;
+      syncPlayerPositions();
+
+      // Kemas kini ikon & paparan HUD
+      document.getElementById('hud-p1-icon').textContent = gameState.charChoices[0] === 'boy' ? '👦' : '🧕';
+      document.getElementById('hud-p2-icon').textContent = gameState.charChoices[1] === 'boy' ? '👦' : '🧕';
+
+      const hudP2 = document.getElementById('hud-p2');
+      if (gameState.mode === 2) {
+        hudP2.classList.remove('hidden');
+        hudP2.classList.add('flex');
+      } else {
+        hudP2.classList.add('hidden');
+        hudP2.classList.remove('flex');
+      }
+
+      document.getElementById('cam-mode-label').textContent = 'Kamera: Ikut Watak';
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('victory-modal').classList.add('hidden');
+      document.getElementById('victory-modal').classList.remove('flex');
+      document.getElementById('game-hud').classList.remove('hidden');
+      document.getElementById('game-hud').classList.add('flex');
+
+      setStatusBanner("Giliran Pemain 1 — Tekan 'Baling Dadu' untuk bermula!");
+      updateHUD();
+    }
+
+    function restartWithNewShuffle() {
+      startGame();
+    }
+
+    function returnToMenu() {
+      gameState.started = false;
+      gameState.busy = false;
+      if (dice3D) dice3D.visible = false;
+
+      camera.position.copy(OVERVIEW_POS);
+      controls.target.copy(OVERVIEW_TARGET);
+      controls.update();
+
+      document.getElementById('quiz-modal').classList.add('hidden');
+      document.getElementById('quiz-modal').classList.remove('flex');
+      document.getElementById('victory-modal').classList.add('hidden');
+      document.getElementById('victory-modal').classList.remove('flex');
+      document.getElementById('game-hud').classList.add('hidden');
+      document.getElementById('game-hud').classList.remove('flex');
+      document.getElementById('start-screen').classList.remove('hidden');
+    }
+
+    /* ============================================================================
+       13. MEKANIK BALING DADU, PERGERAKAN WATAK, TANGGA & ULAR
+       ============================================================================ */
+    function rollDice() {
+      if (gameState.busy || !gameState.started) return;
+      gameState.busy = true;
+      updateHUD();
+
+      sfx.diceRoll();
+
+      const diceResult = Math.floor(Math.random() * 6) + 1;
+      const diceValEl = document.getElementById('dice-value');
+
+      // Tunjukkan dadu 3D di atas posisi semasa pemain
+      const activeP = players[gameState.currentPlayer];
+      if (dice3D) {
+        dice3D.visible = true;
+        dice3D.position.set(activeP.mesh.position.x, 3.6, activeP.mesh.position.z + 1.2);
+        diceAnimating = true;
+        diceSpinEnd = performance.now() + 850;
+      }
+
+      // Animasi nombor pada UI serentak dengan dadu 3D
+      let ticks = 0;
+      const interval = setInterval(() => {
+        diceValEl.textContent = Math.floor(Math.random() * 6) + 1;
+        ticks++;
+        if (ticks >= 12) {
+          clearInterval(interval);
+          diceValEl.textContent = diceResult;
+          diceAnimating = false;
+          orientDiceToValue(diceResult);
+
+          setStatusBanner(`${activeP.name} mendapat nombor ${diceResult}!`);
+          setTimeout(() => {
+            if (dice3D) dice3D.visible = false;
+            movePlayerSteps(activeP, diceResult);
+          }, 450);
+        }
+      }, 70);
+    }
+
+    function movePlayerSteps(player, steps) {
+      const targetTile = Math.min(TOTAL_TILES, player.tile + steps);
+      const stepList = [];
+      for (let t = player.tile + 1; t <= targetTile; t++) {
+        stepList.push(t);
+      }
+
+      if (stepList.length === 0) {
+        triggerTileQuestion(player);
+        return;
+      }
+
+      let idx = 0;
+      function animateNextStep() {
+        if (idx >= stepList.length) {
+          // Reset pose kaki & tangan
+          player.mesh.userData.leftLeg.rotation.x = 0;
+          player.mesh.userData.rightLeg.rotation.x = 0;
+          player.mesh.userData.leftArm.rotation.x = 0;
+          player.mesh.userData.rightArm.rotation.x = 0;
+
+          triggerTileQuestion(player);
+          return;
+        }
+
+        const nextTileNum = stepList[idx];
+        const startPos = player.mesh.position.clone();
+        const endPos = tilePositions[nextTileNum].clone().add(player.offset);
+
+        // Halakan watak ke arah petak seterusnya
+        const lookAngle = Math.atan2(endPos.x - startPos.x, endPos.z - startPos.z);
+        player.mesh.rotation.y = lookAngle;
+
+        sfx.step();
+
+        const duration = 260;
+        const startTime = performance.now();
+
+        function stepFrame(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          // Interpolasi mendatar + lompatan parabola
+          player.mesh.position.lerpVectors(startPos, endPos, t);
+          player.mesh.position.y = endPos.y + Math.sin(t * Math.PI) * 0.65;
+
+          // Ayunan kaki & tangan berjalan
+          const swing = Math.sin(t * Math.PI * 2) * 0.55;
+          player.mesh.userData.leftLeg.rotation.x = swing;
+          player.mesh.userData.rightLeg.rotation.x = -swing;
+          player.mesh.userData.leftArm.rotation.x = -swing * 0.8;
+          player.mesh.userData.rightArm.rotation.x = swing * 0.8;
+
+          if (t < 1) {
+            requestAnimationFrame(stepFrame);
+          } else {
+            player.tile = nextTileNum;
+            updateHUD();
+            idx++;
+            setTimeout(animateNextStep, 50);
+          }
+        }
+
+        requestAnimationFrame(stepFrame);
+      }
+
+      animateNextStep();
+    }
+
+    function glidePlayerDirect(player, destinationTile, isLadder, callback) {
+      if (isLadder) sfx.ladder();
+      else sfx.snake();
+
+      const startPos = player.mesh.position.clone();
+      const endPos = tilePositions[destinationTile].clone().add(player.offset);
+      const duration = 750;
+      const startTime = performance.now();
+
+      function glideFrame(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+        player.mesh.position.lerpVectors(startPos, endPos, ease);
+        player.mesh.position.y = endPos.y + Math.sin(t * Math.PI) * (isLadder ? 1.5 : 0.7);
+        player.mesh.rotation.y += 0.12;
+
+        if (t < 1) {
+          requestAnimationFrame(glideFrame);
+        } else {
+          player.mesh.rotation.y = 0;
+          player.tile = destinationTile;
+          syncPlayerPositions();
+          updateHUD();
+          if (callback) callback();
+        }
+      }
+
+      requestAnimationFrame(glideFrame);
+    }
+
+    /* ============================================================================
+       14. SISTEM SOALAN KUIZ (SETIAP PETAK 1–50 ADA 1 SOALAN RAWAK)
+       ============================================================================ */
+    function triggerTileQuestion(player) {
+      const tileNum = player.tile;
+      const qObj = shuffledBoardQuestions[tileNum];
+
+      gameState.activeQuestion = qObj;
+      gameState.pendingMoveType = 'normal';
+      gameState.pendingTargetTile = tileNum;
+
+      const specialTag = document.getElementById('quiz-special-tag');
+      specialTag.classList.add('hidden');
+
+      if (LADDERS[tileNum]) {
+        gameState.pendingMoveType = 'ladder';
+        gameState.pendingTargetTile = LADDERS[tileNum];
+        specialTag.textContent = `🪜 KAKI TANGGA (Naik ke Petak ${LADDERS[tileNum]} jika BETUL!)`;
+        specialTag.className = "px-3 py-1 rounded-full font-extrabold text-xs bg-[#86efac] text-[#0f766e]";
+      } else if (SNAKES[tileNum]) {
+        gameState.pendingMoveType = 'snake';
+        gameState.pendingTargetTile = SNAKES[tileNum];
+        specialTag.textContent = `🐍 KEPALA ULAR (Jawab BETUL untuk elak jatuh ke Petak ${SNAKES[tileNum]}!)`;
+        specialTag.className = "px-3 py-1 rounded-full font-extrabold text-xs bg-[#f472b6] text-white";
+      }
+
+      // Papar data soalan dalam kad kuiz
+      document.getElementById('quiz-tile-badge').textContent = `Petak #${tileNum} • ${player.name}`;
+      document.getElementById('quiz-category-badge').textContent = qObj.category;
+      document.getElementById('quiz-question').textContent = qObj.question;
+
+      const arabicBox = document.getElementById('quiz-arabic-box');
+      if (qObj.arabic) {
+        arabicBox.classList.remove('hidden');
+        document.getElementById('quiz-arabic-text').textContent = qObj.arabic;
+      } else {
+        arabicBox.classList.add('hidden');
+      }
+
+      // Bina butang pilihan A, B, C, D
+      const optionsContainer = document.getElementById('quiz-options');
+      optionsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "btn-3d rounded-2xl p-3.5 sm:p-4 bg-white hover:bg-[#86efac]/30 border-2 border-[#0f766e] text-left flex items-center gap-3 cursor-pointer transition-all";
+        btn.innerHTML = `
+          <span class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-[#0f766e] text-white font-display font-bold text-sm sm:text-base flex items-center justify-center">
+            ${letters[idx]}
+          </span>
+          <span class="font-bold text-sm sm:text-base text-[#1e3a8a] leading-snug">${optText}</span>
+        `;
+        btn.onclick = () => submitQuizAnswer(idx);
+        optionsContainer.appendChild(btn);
+      });
+
+      document.getElementById('quiz-feedback').classList.add('hidden');
+
+      const modal = document.getElementById('quiz-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function submitQuizAnswer(selectedIndex) {
+      const qObj = gameState.activeQuestion;
+      if (!qObj) return;
+
+      const isCorrect = (selectedIndex === qObj.correct);
+      const activeP = players[gameState.currentPlayer];
+
+      // Nyahaktifkan semua butang pilihan & warnakan jawapan
+      const optionButtons = document.getElementById('quiz-options').querySelectorAll('button');
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === qObj.correct) {
+          btn.className = "rounded-2xl p-3.5 sm:p-4 bg-[#86efac] border-2 border-[#0f766e] text-left flex items-center gap-3";
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.className = "rounded-2xl p-3.5 sm:p-4 bg-[#f472b6]/40 border-2 border-[#be185d] text-left flex items-center gap-3";
+        }
+      });
+
+      const feedbackBox = document.getElementById('quiz-feedback');
+      const fbIcon = document.getElementById('feedback-icon');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbDesc = document.getElementById('feedback-desc');
+
+      feedbackBox.classList.remove('hidden');
+
+      if (isCorrect) {
+        sfx.correct();
+        activeP.score += 10;
+        updateHUD();
+
+        feedbackBox.className = "mt-4 rounded-2xl p-3.5 sm:p-4 border-2 border-[#0f766e] bg-[#86efac]/35";
+        fbIcon.textContent = "✅";
+
+        if (gameState.pendingMoveType === 'ladder') {
+          fbTitle.textContent = `Tahniah! Anda layak menaiki tangga ke Petak ${gameState.pendingTargetTile}!`;
+          fbTitle.className = "font-display font-bold text-base sm:text-lg text-[#0f766e]";
+        } else if (gameState.pendingMoveType === 'snake') {
+          fbTitle.textContent = "Hebat! Jawapan penyelamat tepat — Anda selamat daripada ular!";
+          fbTitle.className = "font-display font-bold text-base sm:text-lg text-[#0f766e]";
+        } else {
+          fbTitle.textContent = "Jawapan Betul! (+10 Markah)";
+          fbTitle.className = "font-display font-bold text-base sm:text-lg text-[#0f766e]";
+        }
+      } else {
+        sfx.wrong();
+        feedbackBox.className = "mt-4 rounded-2xl p-3.5 sm:p-4 border-2 border-[#be185d] bg-[#f472b6]/25";
+        fbIcon.textContent = "❌";
+
+        if (gameState.pendingMoveType === 'ladder') {
+          fbTitle.textContent = "Kurang Tepat! Anda kekal di petak kaki tangga.";
+          fbTitle.className = "font-display font-bold text-base sm:text-lg text-[#9d174d]";
+        } else if (gameState.pendingMoveType === 'snake') {
+          fbTitle.textContent = `Oh tidak! Anda menggelongsor turun ke Petak ${gameState.pendingTargetTile}!`;
+          fbTitle.className = "font-display font-bold text-base sm:text-lg text-[#9d174d]";
+        } else {
+          fbTitle.textContent = "Kurang Tepat!";
+          fbTitle.className = "font-display font-bold text-base sm:text-lg text-[#9d174d]";
+        }
+      }
+
+      fbDesc.textContent = qObj.explanation;
+      fbDesc.className = "text-xs sm:text-sm font-semibold mt-0.5 leading-relaxed text-slate-800";
+
+      // Simpan keputusan jawapan untuk langkah seterusnya
+      gameState.lastAnswerCorrect = isCorrect;
+    }
+
+    function continueAfterQuiz() {
+      const modal = document.getElementById('quiz-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      const activeP = players[gameState.currentPlayer];
+
+      // Semak kesan Tangga (jika BETUL) atau Ular (jika SALAH)
+      if (gameState.pendingMoveType === 'ladder' && gameState.lastAnswerCorrect) {
+        setStatusBanner(`🪜 ${activeP.name} menaiki tangga ke Petak ${gameState.pendingTargetTile}!`);
+        glidePlayerDirect(activeP, gameState.pendingTargetTile, true, () => finishTurnCheckVictory(activeP));
+      } else if (gameState.pendingMoveType === 'snake' && !gameState.lastAnswerCorrect) {
+        setStatusBanner(`🐍 ${activeP.name} turun ke Petak ${gameState.pendingTargetTile}!`);
+        glidePlayerDirect(activeP, gameState.pendingTargetTile, false, () => finishTurnCheckVictory(activeP));
+      } else {
+        finishTurnCheckVictory(activeP);
+      }
+    }
+
+    function finishTurnCheckVictory(player) {
+      if (player.tile >= TOTAL_TILES) {
+        triggerVictory(player);
+        return;
+      }
+
+      // Tukar giliran jika mod 2 pemain
+      if (gameState.mode === 2) {
+        gameState.currentPlayer = (gameState.currentPlayer === 0) ? 1 : 0;
+      }
+
+      gameState.busy = false;
+      const nextP = players[gameState.currentPlayer];
+      setStatusBanner(`Giliran ${nextP.name} — Tekan 'Baling Dadu'!`);
+      updateHUD();
+    }
+
+    function triggerVictory(winner) {
+      sfx.victory();
+      spawnConfetti3D();
+
+      document.getElementById('winner-title').textContent = `Tahniah ${winner.name}!`;
+      document.getElementById('winner-subtitle').textContent =
+        `${winner.name} berjaya menakluki Petak 50 dan menamatkan cabaran Nun Sukun & Tanwin Unlocked!`;
+
+      const sb = document.getElementById('final-scoreboard');
+      sb.innerHTML = `
+        <div class="flex justify-between items-center text-[#0f766e]">
+          <span>${gameState.charChoices[0] === 'boy' ? '👦' : '🧕'} Pemain 1 (Petak ${players[0].tile})</span>
+          <span>${players[0].score} Markah</span>
+        </div>
+        ${gameState.mode === 2 ? `
+        <div class="flex justify-between items-center text-[#be185d] pt-1 border-t border-slate-200">
+          <span>${gameState.charChoices[1] === 'boy' ? '👦' : '🧕'} Pemain 2 (Petak ${players[1].tile})</span>
+          <span>${players[1].score} Markah</span>
+        </div>` : ''}
+      `;
+
+      const vModal = document.getElementById('victory-modal');
+      vModal.classList.remove('hidden');
+      vModal.classList.add('flex');
+    }
+
+    function spawnConfetti3D() {
+      const colors = [0x0f766e, 0x86efac, 0x1e3a8a, 0xf472b6, 0xfbbf24];
+      for (let i = 0; i < 65; i++) {
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.25, 0.25, 0.06),
+          new THREE.MeshBasicMaterial({ color: colors[i % colors.length] })
+        );
+        mesh.position.set((Math.random() - 0.5) * 18, 8 + Math.random() * 10, (Math.random() - 0.5) * 14);
+        mesh.userData = {
+          vy: -(0.04 + Math.random() * 0.05),
+          rx: Math.random() * 0.1,
+          ry: Math.random() * 0.1
+        };
+        scene.add(mesh);
+        confettiParticles.push(mesh);
+      }
+    }
+
+    /* ============================================================================
+       15. KEMAS KINI UI HUD, KAMERA SINEMATIK, SKRIN PENUH & AUDIO
+       ============================================================================ */
+    function updateHUD() {
+      document.getElementById('hud-p1-tile').textContent = players[0].tile;
+      document.getElementById('hud-p1-score').textContent = players[0].score;
+      document.getElementById('hud-p2-tile').textContent = players[1].tile;
+      document.getElementById('hud-p2-score').textContent = players[1].score;
+
+      const p1Card = document.getElementById('hud-p1');
+      const p2Card = document.getElementById('hud-p2');
+      const p1Turn = document.getElementById('hud-p1-turn');
+      const p2Turn = document.getElementById('hud-p2-turn');
+
+      if (gameState.currentPlayer === 0) {
+        p1Card.classList.remove('opacity-70');
+        p1Turn.classList.remove('hidden');
+        p2Card.classList.add('opacity-70');
+        p2Turn.classList.add('hidden');
+      } else {
+        p2Card.classList.remove('opacity-70');
+        p2Turn.classList.remove('hidden');
+        p1Card.classList.add('opacity-70');
+        p1Turn.classList.add('hidden');
+      }
+
+      const rollBtn = document.getElementById('btn-roll-dice');
+      rollBtn.disabled = gameState.busy;
+      if (gameState.busy) {
+        rollBtn.classList.remove('dice-ready-pulse');
+      } else {
+        rollBtn.classList.add('dice-ready-pulse');
+      }
+    }
+
+    function setStatusBanner(msg) {
+      document.getElementById('status-banner').textContent = msg;
+    }
+
+    function toggleCameraMode() {
+      gameState.cameraMode = (gameState.cameraMode === 'follow') ? 'overview' : 'follow';
+      document.getElementById('cam-mode-label').textContent =
+        gameState.cameraMode === 'follow' ? 'Kamera: Ikut Watak' : 'Kamera: Pandangan Atas';
+    }
+
+    function toggleAudio() {
+      sfx.muted = !sfx.muted;
+      document.getElementById('btn-audio').textContent = sfx.muted ? '🔇' : '🔊';
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    /* ============================================================================
+       16. GELUNG ANIMASI UTAMA (RENDER LOOP)
+       ============================================================================ */
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const elapsed = clock.getElapsedTime();
+
+      // Animasi daun kurma & panji sejarah ditiup angin padang pasir
+      animatedPalms.forEach((crown, i) => {
+        crown.rotation.z = Math.sin(elapsed * 1.8 + i) * 0.045;
+      });
+      animatedFlags.forEach((flag, i) => {
+        flag.rotation.y = Math.sin(elapsed * 3.2 + i) * 0.2;
+      });
+
+      // Animasi dadu 3D berpusing
+      if (dice3D && dice3D.visible && diceAnimating) {
+        dice3D.rotation.x += 0.28;
+        dice3D.rotation.y += 0.34;
+        dice3D.position.y = 3.6 + Math.abs(Math.sin(elapsed * 14)) * 0.9;
+      }
+
+      // Animasi konfeti kemenangan
+      confettiParticles.forEach(p => {
+        p.position.y += p.userData.vy;
+        p.rotation.x += p.userData.rx;
+        p.rotation.y += p.userData.ry;
+        if (p.position.y < 0.3) p.position.y = 16;
+      });
+
+      // Sinematik Kamera:
+      // - Sebelum mula: pandangan atas menyeluruh (aerial overview)
+      // - Selepas mula ('follow'): turun lancar mengekori watak pelajar dari sudut orang ketiga
+      if (gameState.started && players.length > 0) {
+        if (gameState.cameraMode === 'follow') {
+          const activeP = players[gameState.currentPlayer];
+          const pPos = activeP.mesh.position;
+
+          const desiredTarget = new THREE.Vector3(pPos.x * 0.75, 1.1, pPos.z * 0.75);
+          const desiredCamPos = new THREE.Vector3(pPos.x * 0.75, 13.5, pPos.z * 0.75 + 14.5);
+
+          controls.target.lerp(desiredTarget, 0.055);
+          camera.position.lerp(desiredCamPos, 0.045);
+        } else {
+          controls.target.lerp(OVERVIEW_TARGET, 0.06);
+          camera.position.lerp(OVERVIEW_POS, 0.05);
+        }
+      }
+
+      if (controls) controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Mulakan dunia 3D selepas halaman dimuatkan sepenuhnya
+    window.onload = function () {
+      shuffleQuestionsForBoard();
+      initThreeJS();
+      animate();
+    };
+  </script>
+</body>
+</html>
